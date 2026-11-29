@@ -15,7 +15,7 @@ smooth animation များ ပါဝင်သည်။
 | **Liquid Glass UI** | Backdrop blur + translucent gradient + hairline border + sheen — စစ်မှန်သော glassmorphism |
 | **Animated aurora backdrop** | နောက်ခံတွင် ရွေ့လျားနေသော radial blob များ — glass panel များက ၎င်းကို refract လုပ်သည် |
 | **Full player screen** | Album art, draggable liquid seek bar, shuffle / repeat (off·all·one), queue sheet |
-| **Mini player** | Tab bar အပေါ်တွင် အမြဲပေါ်နေသော dock — နှိပ်လျှင် player screen သို့ ချောမွေ့စွာ ကူးသည် |
+| **Mini player** | Tab bar အပေါ်တွင် အမြဲပေါ်နေသော dock — နှိပ်လျှင် player screen သို့ ချောမွေ့စွာ ကူးသွားသည် |
 | **Background playback** | Lock screen / notification controls (just_audio_background) |
 | **Albums & Artists** | Album grid, album detail, artist browse |
 | **Search** | Title / artist / album အလိုက် ရှာဖွေနိုင်သည် |
@@ -63,21 +63,38 @@ lumina/
 │       ├── settings_screen.dart      # settings
 │       ├── screen_scaffold.dart      # shared header/spacing
 │       └── widgets/                  # song_tile, empty_state
-└── android/                          # permissions + foreground service
+├── android/                          # permissions + foreground service
+└── .github/workflows/build-apk.yml   # cloud APK build (GitHub Actions)
 ```
 
 ---
 
 ## 🚀 APK ထုတ်လုပ်နည်း (Build the APK)
 
-> ⚠️ **ဤ code ကို sandbox အတွင်း compile မလုပ်ထားပါ။** ဤနေရာတွင် phone မရှိသောကြောင့်
-> APK ဖိုင်ကို ဤနေရာမှ တိုက်ရိုက် မထုတ်ပေးနိုင်ပါ။ အောက်ပါအဆင့်များအတိုင်း သင့်ကွန်ပျူတာတွင်
-> ထုတ်လုပ်နိုင်ပါသည် (အခမဲ့ဖြစ်ပြီး ~၁၅ မိနစ်ခန့် ကြာသည်)။
+APK ထုတ်ရန် နည်းလမ်း **၂ မျိုး** ရှိသည်။ ကွန်ပျူတာတွင် Flutter/Android SDK
+မတပ်ဆင်လိုပါက **နည်းလမ်း A (GitHub Actions)** ကို သုံးပါ — အခမဲ့ဖြစ်ပြီး
+~၁၀ မိနစ်အတွင်း APK ရမည်။
 
-### လိုအပ်ချက်များ (Prerequisites)
+### ✅ နည်းလမ်း A — GitHub Actions (ကွန်ပျူတာတွင် setup မလိုပါ) ⭐ အကြံပြု
+
+ဤ repository တွင် `.github/workflows/build-apk.yml` ကို အသင့်ထည့်ပေးထားပြီးဖြစ်သည်။
+
+1. GitHub တွင် repository ကို ဖွင့်ပါ → **Actions** tab ကို နှိပ်ပါ။
+2. ဘယ်ဘက်ရှိ **Build APK** ကို ရွေးပြီး **Run workflow** ကို နှိပ်ပါ။
+3. ~၆–၁၀ မိနစ် စောင့်ပါ။ Run ပြီးသွားလျှင် ၎င်းကို ဖွင့်ပြီး
+   **`lumina-release-apk`** artifact ကို download လုပ်ပါ — zip ထဲတွင်
+   `app-release.apk` ပါသည်။
+4. ထို APK ကို phone သို့ ကူးပြီး အောက်ပါ install အဆင့်များအတိုင်း တပ်ဆင်ပါ။
+
+> **အလိုအလျောက်:** `v1.1.0` ကဲ့သို့ tag တစ်ခု push လုပ်လျှင် APK ကို build လုပ်ပြီး
+> GitHub Release တွင် အလိုအလျောက် တင်ပေးမည်။
+
+### 🛠 နည်းလမ်း B — ကိုယ်တိုင် build လုပ်ခြင်း (local)
+
+#### လိုအပ်ချက်များ (Prerequisites)
 
 1. **Flutter SDK 3.24 သို့မဟုတ် အထက်** — https://docs.flutter.dev/get-started/install
-2. **Android Studio** (Android SDK + platform-tools အတွက်) — https://developer.android.com/studio
+2. **Android Studio** (Android SDK + platform-tools အထွက်) — https://developer.android.com/studio
 3. **JDK 17** (Android Studio နှင့်အတူ ပါလာသည်)
 
 တပ်ဆင်ပြီးလျှင် စစ်ဆေးပါ —
@@ -89,7 +106,7 @@ flutter doctor
 
 `flutter doctor` တွင် Android toolchain အပိုင်း ✓ ဖြစ်ရမည်။
 
-### အဆင့် ၁ — Project ကို ဖွင့်ပါ
+#### အဆင့် ၁ — Project ကို ဖွင့်ပါ
 
 ```bash
 unzip lumina-source.zip
@@ -97,7 +114,7 @@ cd lumina
 flutter pub get
 ```
 
-### အဆင့် ၂ — APK ထုတ်ပါ
+#### အဆင့် ၂ — APK ထုတ်ပါ
 
 ```bash
 flutter build apk --release
@@ -110,10 +127,10 @@ build/app/outputs/flutter-apk/app-release.apk
 ```
 
 > **မှတ်ချက်:** `android/app/build.gradle` တွင် release build ကို debug key ဖြင့်
-> sign လုပ်ထားသည် — ထို့ကြောင့် ကိုယ်တိုင် install လုပ်နိုင်သည်။ Google Play သို့
+> sign လုပ်ထားသည် — ထို့ကြောင့် ချက်ချင်း install လုပ်နိုင်သည်။ Google Play သို့
 > တင်လိုပါက သင့်ကိုယ်ပိုင် keystore ဖြင့် ပြောင်းလဲ sign လုပ်ပါ။
 
-### အဆင့် ၃ (ရွေးချယ်နိုင်) — Split APK များ
+#### အဆင့် ၃ (ရွေးချယ်နိုင်) — Split APK များ
 
 ဖိုင်အရွယ်အစား သေးငယ်စေလိုပါက —
 
@@ -138,14 +155,14 @@ flutter build apk --split-per-abi
 3. **APK ဖိုင်ကို နှိပ်ပါ** — File manager ထဲမှ `app-release.apk` ကို နှိပ်လျှင်
    install prompt ပေါ်လာမည်။ **Install** ကို နှိပ်ပါ။
 4. **Play Protect သတိပေးချက်** ပေါ်လာပါက — `Install anyway` ကို နှိပ်ပါ
-   (ဤ APK ကို သင့်ကိုယ်တိုင် build လုပ်ထားသောကြောင့် ဖြစ်သည်)။
+   (ဤ APK ကို သင်ကိုယ်တိုင် build လုပ်ထားသောကြောင့် ဖြစ်သည်)။
 5. **Lumina ကို ဖွင့်ပါ** — ပထမဆုံးဖွင့်ချိန်တွင် **Music/Audio access** ခွင့်ပြုရန်
    တောင်းလာမည်။ **Allow** ကို နှိပ်ပါ။
 6. Library ကို အလိုအလျောက် scan လုပ်မည်။ သီချင်းများ ပေါ်မလာပါက
    ညာဘက်အပေါ်ရှိ ⟳ (refresh) ကို နှိပ်ပါ။
 
 > **မှတ်ချက်:** Lumina သည် device ထဲရှိ audio ဖိုင်များကိုသာ ဖွင့်သည်။
-> မည်သည့်အရာကိုမှ upload / stream / track မလုပ်ပါ။
+> မည်သည့်အရာကိုမျှ upload / stream / track မလုပ်ပါ။
 
 ---
 
@@ -155,13 +172,13 @@ flutter build apk --split-per-abi
 |---|---|
 | `READ_MEDIA_AUDIO` (Android 13+) | Local audio ဖိုင်များ ဖတ်ရန် |
 | `READ_EXTERNAL_STORAGE` (≤ Android 12) | အဟောင်း Android များအတွက် |
-| `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Screen ပိတ်ထားချိန် သီချင်းဆက် ဖွင့်ရန် |
+| `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Screen ပိတ်ထားချိန် သီချင်းဆက်ဖွင့်ရန် |
 | `POST_NOTIFICATIONS` | Media notification ပြရန် |
 | `WAKE_LOCK` | Playback အတွင်း device မအိပ်စေရန် |
 
 ---
 
-## 🛠 ပြဿနာဖြေရှင်းချက် (Troubleshooting)
+## 🛠 ပြဿနာဖြေရှင်းခြင်း (Troubleshooting)
 
 | ပြဿနာ | ဖြေရှင်းနည်း |
 |---|---|
@@ -169,6 +186,7 @@ flutter build apk --split-per-abi
 | Gradle download နှေးခြင်း | VPN သုံးပါ သို့မဟုတ် `android/gradle.properties` တွင် proxy သတ်မှတ်ပါ |
 | သီချင်းများ မပေါ်ခြင်း | Settings → Apps → Lumina → Permissions တွင် Music/Audio ကို ခွင့်ပြုပြီး app ကို ပြန်ဖွင့်ပါ |
 | Build error: minSdk | `android/app/build.gradle` တွင် `minSdk = 21` ရှိကြောင်း စစ်ပါ |
+| GitHub Actions build fail | Actions log ကို ဖွင့်ပြီး error စာသားကို ကြည့်ပါ — များသောအားဖြင့် `flutter pub get` သို့မဟုတ် JDK version ဖြစ်သည် |
 
 ---
 

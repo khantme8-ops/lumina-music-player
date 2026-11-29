@@ -33,6 +33,22 @@ flutter run
 
 ## Building the APK
 
+### Option A — GitHub Actions (no local setup, recommended)
+
+This repository ships a ready-made workflow at
+[`.github/workflows/build-apk.yml`](.github/workflows/build-apk.yml) that builds a
+real, installable release APK in the cloud:
+
+1. Open the **Actions** tab of this repository.
+2. Select **Build APK** on the left, then press **Run workflow**.
+3. Wait ~6–10 minutes, open the finished run and download the
+   **`lumina-release-apk`** artifact — the zip contains `app-release.apk`.
+
+Pushing a tag such as `v1.1.0` also builds the APK and attaches it to a GitHub
+Release automatically.
+
+### Option B — build locally
+
 ```bash
 flutter build apk --release
 # → build/app/outputs/flutter-apk/app-release.apk

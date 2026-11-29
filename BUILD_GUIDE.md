@@ -1,0 +1,177 @@
+# Lumina — Offline Music Player (Flutter)
+
+Lumina သည် device ထဲရှိ local audio ဖိုင်များကို scan လုပ်ပြီး ဖွင့်နိုင်သော
+**offline music player** တစ်ခု ဖြစ်သည်။ UI/UX ကို **Liquid Glass (glassmorphism)**
+စတိုင်ဖြင့် ရေးထားပြီး — blur, transparency, gradient border, specular sheen နှင့်
+smooth animation များ ပါဝင်သည်။
+
+---
+
+## ✨ အင်္ဂါရပ်များ (Features)
+
+| အင်္ဂါရပ် | ရှင်းလင်းချက် |
+|---|---|
+| **Offline library scan** | Device ထဲရှိ mp3, m4a, aac, flac, wav, ogg, opus, wma, aiff, alac, m4b ဖိုင်များကို scan လုပ်သည် |
+| **Liquid Glass UI** | Backdrop blur + translucent gradient + hairline border + sheen — စစ်မှန်သော glassmorphism |
+| **Animated aurora backdrop** | နောက်ခံတွင် ရွေ့လျားနေသော radial blob များ — glass panel များက ၎င်းကို refract လုပ်သည် |
+| **Full player screen** | Album art, draggable liquid seek bar, shuffle / repeat (off·all·one), queue sheet |
+| **Mini player** | Tab bar အပေါ်တွင် အမြဲပေါ်နေသော dock — နှိပ်လျှင် player screen သို့ ချောမွေ့စွာ ကူးသည် |
+| **Background playback** | Lock screen / notification controls (just_audio_background) |
+| **Albums & Artists** | Album grid, album detail, artist browse |
+| **Search** | Title / artist / album အလိုက် ရှာဖွေနိုင်သည် |
+| **Settings** | Library stats, playback toggles, artwork cache clear |
+
+---
+
+## 🧱 နည်းပညာ (Tech stack)
+
+- **Flutter 3.24+ / Dart 3.4+**
+- `just_audio` + `just_audio_background` — audio engine နှင့် background playback
+- `on_audio_query` — device media store မှ audio ဖိုင်များ ရှာဖွေခြင်း
+- `permission_handler` — runtime permission
+- `provider` — state management
+- `palette_generator`, `shared_preferences`, `path_provider`
+
+---
+
+## 📁 ဖိုင်ဖွဲ့စည်းပုံ (Project structure)
+
+```
+lumina/
+├── lib/
+│   ├── main.dart                     # entry point + background audio init
+│   ├── app.dart                      # MaterialApp + providers
+│   ├── theme/glass_theme.dart        # design tokens (palette, blur, motion)
+│   ├── models/song.dart              # Song / Album / ArtworkCache
+│   ├── services/
+│   │   ├── library_service.dart      # device scan + artwork
+│   │   └── player_service.dart       # audio engine + queue
+│   ├── widgets/
+│   │   ├── glass_surface.dart        # core Liquid Glass panel
+│   │   ├── aurora_background.dart    # animated backdrop + breathing glow
+│   │   ├── album_art.dart            # artwork + fallback + glass chip
+│   │   ├── liquid_seek_bar.dart      # draggable seek bar
+│   │   ├── glass_buttons.dart        # glass icon button / toggle
+│   │   └── mini_player.dart          # docked mini player
+│   └── screens/
+│       ├── home_screen.dart          # shell + glass tab bar
+│       ├── library_screen.dart       # songs + hero + shelf
+│       ├── player_screen.dart        # full player + queue sheet
+│       ├── albums_screen.dart        # album grid
+│       ├── album_detail_screen.dart  # album detail
+│       ├── search_screen.dart        # search + artist browse
+│       ├── settings_screen.dart      # settings
+│       ├── screen_scaffold.dart      # shared header/spacing
+│       └── widgets/                  # song_tile, empty_state
+└── android/                          # permissions + foreground service
+```
+
+---
+
+## 🚀 APK ထုတ်လုပ်နည်း (Build the APK)
+
+> ⚠️ **ဤ code ကို sandbox အတွင်း compile မလုပ်ထားပါ။** ဤနေရာတွင် phone မရှိသောကြောင့်
+> APK ဖိုင်ကို ဤနေရာမှ တိုက်ရိုက် မထုတ်ပေးနိုင်ပါ။ အောက်ပါအဆင့်များအတိုင်း သင့်ကွန်ပျူတာတွင်
+> ထုတ်လုပ်နိုင်ပါသည် (အခမဲ့ဖြစ်ပြီး ~၁၅ မိနစ်ခန့် ကြာသည်)။
+
+### လိုအပ်ချက်များ (Prerequisites)
+
+1. **Flutter SDK 3.24 သို့မဟုတ် အထက်** — https://docs.flutter.dev/get-started/install
+2. **Android Studio** (Android SDK + platform-tools အတွက်) — https://developer.android.com/studio
+3. **JDK 17** (Android Studio နှင့်အတူ ပါလာသည်)
+
+တပ်ဆင်ပြီးလျှင် စစ်ဆေးပါ —
+
+```bash
+flutter --version
+flutter doctor
+```
+
+`flutter doctor` တွင် Android toolchain အပိုင်း ✓ ဖြစ်ရမည်။
+
+### အဆင့် ၁ — Project ကို ဖွင့်ပါ
+
+```bash
+unzip lumina-source.zip
+cd lumina
+flutter pub get
+```
+
+### အဆင့် ၂ — APK ထုတ်ပါ
+
+```bash
+flutter build apk --release
+```
+
+ထွက်လာသော ဖိုင် —
+
+```
+build/app/outputs/flutter-apk/app-release.apk
+```
+
+> **မှတ်ချက်:** `android/app/build.gradle` တွင် release build ကို debug key ဖြင့်
+> sign လုပ်ထားသည် — ထို့ကြောင့် ကိုယ်တိုင် install လုပ်နိုင်သည်။ Google Play သို့
+> တင်လိုပါက သင့်ကိုယ်ပိုင် keystore ဖြင့် ပြောင်းလဲ sign လုပ်ပါ။
+
+### အဆင့် ၃ (ရွေးချယ်နိုင်) — Split APK များ
+
+ဖိုင်အရွယ်အစား သေးငယ်စေလိုပါက —
+
+```bash
+flutter build apk --split-per-abi
+```
+
+`app-armeabi-v7a-release.apk`, `app-arm64-v8a-release.apk` စသည်ဖြင့် ထွက်လာမည်။
+များသောအားဖြင့် **arm64-v8a** ကို သုံးပါ။
+
+---
+
+## 📲 APK ကို Phone ထဲ တပ်ဆင်နည်း (Install steps)
+
+1. **APK ဖိုင်ကို phone သို့ ကူးပါ** — USB cable, Google Drive, Telegram/Email
+   စသည်ဖြင့် ကူးနိုင်သည်။
+2. **Unknown sources ကို ဖွင့်ပါ** —
+   `Settings → Apps → Special access → Install unknown apps` သို့မဟုတ်
+   `Settings → Security → Unknown sources` သို့ သွားပြီး သင်အသုံးပြုသော
+   file manager / browser ကို **Allow** ပေးပါ။
+   (Android 8+ တွင် app တစ်ခုချင်းစီအတွက် ခွင့်ပြုရသည်။)
+3. **APK ဖိုင်ကို နှိပ်ပါ** — File manager ထဲမှ `app-release.apk` ကို နှိပ်လျှင်
+   install prompt ပေါ်လာမည်။ **Install** ကို နှိပ်ပါ။
+4. **Play Protect သတိပေးချက်** ပေါ်လာပါက — `Install anyway` ကို နှိပ်ပါ
+   (ဤ APK ကို သင့်ကိုယ်တိုင် build လုပ်ထားသောကြောင့် ဖြစ်သည်)။
+5. **Lumina ကို ဖွင့်ပါ** — ပထမဆုံးဖွင့်ချိန်တွင် **Music/Audio access** ခွင့်ပြုရန်
+   တောင်းလာမည်။ **Allow** ကို နှိပ်ပါ။
+6. Library ကို အလိုအလျောက် scan လုပ်မည်။ သီချင်းများ ပေါ်မလာပါက
+   ညာဘက်အပေါ်ရှိ ⟳ (refresh) ကို နှိပ်ပါ။
+
+> **မှတ်ချက်:** Lumina သည် device ထဲရှိ audio ဖိုင်များကိုသာ ဖွင့်သည်။
+> မည်သည့်အရာကိုမှ upload / stream / track မလုပ်ပါ။
+
+---
+
+## 🔐 Permissions ရှင်းလင်းချက်
+
+| Permission | အကြောင်းရင်း |
+|---|---|
+| `READ_MEDIA_AUDIO` (Android 13+) | Local audio ဖိုင်များ ဖတ်ရန် |
+| `READ_EXTERNAL_STORAGE` (≤ Android 12) | အဟောင်း Android များအတွက် |
+| `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Screen ပိတ်ထားချိန် သီချင်းဆက် ဖွင့်ရန် |
+| `POST_NOTIFICATIONS` | Media notification ပြရန် |
+| `WAKE_LOCK` | Playback အတွင်း device မအိပ်စေရန် |
+
+---
+
+## 🛠 ပြဿနာဖြေရှင်းချက် (Troubleshooting)
+
+| ပြဿနာ | ဖြေရှင်းနည်း |
+|---|---|
+| `flutter doctor` တွင် Android license error | `flutter doctor --android-licenses` ကို run ပြီး အားလုံး accept လုပ်ပါ |
+| Gradle download နှေးခြင်း | VPN သုံးပါ သို့မဟုတ် `android/gradle.properties` တွင် proxy သတ်မှတ်ပါ |
+| သီချင်းများ မပေါ်ခြင်း | Settings → Apps → Lumina → Permissions တွင် Music/Audio ကို ခွင့်ပြုပြီး app ကို ပြန်ဖွင့်ပါ |
+| Build error: minSdk | `android/app/build.gradle` တွင် `minSdk = 21` ရှိကြောင်း စစ်ပါ |
+
+---
+
+## 📄 License
+
+MIT — လွတ်လပ်စွာ အသုံးပြု၊ ပြင်ဆင်၊ ဖြန့်ဝေနိုင်သည်။

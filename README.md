@@ -33,7 +33,7 @@ every push to `main`:
 
 - ~26.5 MB · package `com.lumina.lumina` · minSdk 21 · targetSdk 34
 - ABIs: arm64-v8a, armeabi-v7a, x86, x86_64
-- SHA-256: `d25035aa202a6d0bd5f170752f85fe1926f3e2ba8f746c387eb9a58e073b16b5`
+- SHA-256: `94bbbd3ccdd1af8589fbfb252f5acd338591cfe2f6ef53d69a5d21956811f372` (changes on each rebuild)
 
 Install steps are in **[BUILD_GUIDE.md](BUILD_GUIDE.md)**.
 
@@ -92,7 +92,7 @@ lib/
 ├── models/song.dart           # Song, Album, ArtworkCache
 ├── services/                  # library scan + player engine
 ├── widgets/                   # glass surface, aurora, seek bar, buttons
-└── screens/                   # home, library, player, albums, search, settings
+└── screens/                  # home, library, player, albums, search, settings
 ```
 
 ## Permissions

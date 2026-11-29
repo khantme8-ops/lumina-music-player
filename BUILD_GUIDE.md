@@ -22,7 +22,10 @@ https://github.com/khantme8-ops/lumina-music-player/releases/latest/download/app
 - **Package:** `com.lumina.lumina`
 - **minSdk:** 21 (Android 5.0+) · **targetSdk:** 34
 - **ABI:** arm64-v8a, armeabi-v7a, x86, x86_64 (အားလုံးပါသည်)
-- **SHA-256:** `d25035aa202a6d0bd5f170752f85fe1926f3e2ba8f746c387eb9a58e073b16b5`
+- **SHA-256:** `94bbbd3ccdd1af8589fbfb252f5acd338591cfe2f6ef53d69a5d21956811f372`
+
+> **မှတ်ချက်:** APK ကို ပြန်လည် build လုပ်တိုင်း (code ပြောင်းလျှင်) SHA-256 ပြောင်းလဲသည်။
+> နောက်ဆုံး hash ကို release page တွင် ကြည့်ပါ။
 
 > ဤ APK ကို debug key ဖြင့် sign လုပ်ထားသည် — ထို့ကြောင့် ဖုန်းထဲ တိုက်ရိုက်
 > install လုပ်နိုင်သည်။ Google Play တင်ရန် သင့်ကိုယ်ပိုင် keystore လိုအပ်မည်။
@@ -108,9 +111,10 @@ APK ထုတ်ရန် နည်းလမ်း **၂ မျိုး** ရ�
    `app-release.apk` ပါသည်။
 4. ထို APK ကို phone သို့ ကူးပြီး အောက်ပါ install အဆင့်များအတိုင်း တပ်ဆင်ပါ။
 
-> **အလိုအလျောက်:** `main` သို့ push တစ်ခုတိုင်း APK ကို build လုပ်ပြီး
-> `apk-latest` release ကို အလိုအလျောက် update လုပ်ပေးမည်။ `v1.1.0` ကဲ့သို့ tag
-> တစ်ခု push လုပ်လျှင် ထို tag ၏ release တွင်လည်း APK ကို တင်ပေးမည်။
+> **အလိုအလျောက်:** `main` သို့ code ပြောင်းလဲမှု push တစ်ခုတိုင်း APK ကို build လုပ်ပြီး
+> `apk-latest` release ကို အလိုအလျောက် update လုပ်ပေးမည် (စာရွက်စာတမ်း .md ပြောင်းလျှင်
+> build မလုပ်ပါ)။ `v1.1.0` ကဲ့သို့ tag တစ်ခု push လုပ်လျှင် ထို tag ၏ release တွင်လည်း
+> APK ကို တင်ပေးမည်။
 
 ### 🛠 နည်းလမ်း B — ကိုယ်တိုင် build လုပ်ခြင်း (local)
 

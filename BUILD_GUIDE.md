@@ -7,6 +7,28 @@ smooth animation များ ပါဝင်သည်။
 
 ---
 
+## ⬇️ အသင့်ရ APK ကို download လုပ်ခြင်း (Ready-built APK)
+
+APK ကို GitHub Actions ဖြင့် တကယ် build လုပ်ပြီးဖြစ်သည် — အောက်ပါလင့်မှ တိုက်ရိုက်
+download လုပ်နိုင်သည်။
+
+**တိုက်ရိုက် download (အမြဲနောက်ဆုံး version):**
+
+```
+https://github.com/khantme8-ops/lumina-music-player/releases/latest/download/app-release.apk
+```
+
+- **ဖိုင်အရွယ်အစား:** ~26.5 MB
+- **Package:** `com.lumina.lumina`
+- **minSdk:** 21 (Android 5.0+) · **targetSdk:** 34
+- **ABI:** arm64-v8a, armeabi-v7a, x86, x86_64 (အားလုံးပါသည်)
+- **SHA-256:** `6cb0e97a41379f7a0d65194222de4b1248667bcdf05469fc4b22f48cb77b57a6`
+
+> ဤ APK ကို debug key ဖြင့် sign လုပ်ထားသည် — ထို့ကြောင့် ဖုန်းထဲ တိုက်ရိုက်
+> install လုပ်နိုင်သည်။ Google Play တင်ရန် သင့်ကိုယ်ပိုင် keystore လိုအပ်မည်။
+
+---
+
 ## ✨ အင်္ဂါရပ်များ (Features)
 
 | အင်္ဂါရပ် | ရှင်းလင်းချက် |
@@ -86,8 +108,9 @@ APK ထုတ်ရန် နည်းလမ်း **၂ မျိုး** ရ�
    `app-release.apk` ပါသည်။
 4. ထို APK ကို phone သို့ ကူးပြီး အောက်ပါ install အဆင့်များအတိုင်း တပ်ဆင်ပါ။
 
-> **အလိုအလျောက်:** `v1.1.0` ကဲ့သို့ tag တစ်ခု push လုပ်လျှင် APK ကို build လုပ်ပြီး
-> GitHub Release တွင် အလိုအလျောက် တင်ပေးမည်။
+> **အလိုအလျောက်:** `main` သို့ push တစ်ခုတိုင်း APK ကို build လုပ်ပြီး
+> `apk-latest` release ကို အလိုအလျောက် update လုပ်ပေးမည်။ `v1.1.0` ကဲ့သို့ tag
+> တစ်ခု push လုပ်လျှင် ထို tag ၏ release တွင်လည်း APK ကို တင်ပေးမည်။
 
 ### 🛠 နည်းလမ်း B — ကိုယ်တိုင် build လုပ်ခြင်း (local)
 
@@ -109,8 +132,8 @@ flutter doctor
 #### အဆင့် ၁ — Project ကို ဖွင့်ပါ
 
 ```bash
-unzip lumina-source.zip
-cd lumina
+git clone https://github.com/khantme8-ops/lumina-music-player.git
+cd lumina-music-player
 flutter pub get
 ```
 

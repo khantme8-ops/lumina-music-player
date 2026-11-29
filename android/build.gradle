@@ -14,51 +14,92 @@ subprojects {
 }
 
 // ---------------------------------------------------------------------------
-// AGP 8 compatibility shim for older plugins.
+// AGP 8 compatibility shims for older plugins.
 //
-// on_audio_query_android 1.1.0 is still published for AGP 4.1: it declares its
-// package only through the legacy `package=` attribute in AndroidManifest.xml
-// and never sets `android.namespace`. AGP 8 removed support for that and fails
-// with "Namespace not specified".
+// 1) Namespace
+//    on_audio_query_android 1.1.0 is still published for AGP 4.1: it declares
+//    its package only through the legacy `package=` attribute in
+//    AndroidManifest.xml and never sets `android.namespace`. AGP 8 removed
+//    support for that and fails with "Namespace not specified".
+//    The namespace must be set while the plugin is applied — before AGP builds
+//    its variants — so this runs from `plugins.withId`, not afterEvaluate
+//    (which is too late and fails with "It is too late to set namespace").
 //
-// The namespace must be set while the plugin is being applied — before AGP
-// builds its variants. Setting it in afterEvaluate is too late and fails with
-// "It is too late to set namespace". `plugins.withId` runs the callback right
-// after the Android library plugin is applied, which is the correct moment.
+// 2) JVM target
+//    AGP defaults a library's Java target to 1.8 while the Kotlin plugin
+//    defaults to the toolchain JDK (17). AGP 8 rejects the mismatch with
+//    "'compileReleaseJavaWithJavac' task (current target is 1.8) and
+//    'compileReleaseKotlin' task (current target is 17) jvm target
+//    compatibility should be set to the same Java version."
+//    Both are pinned to 17 here so every module agrees.
 // ---------------------------------------------------------------------------
 subprojects { subproject ->
     subproject.plugins.withId("com.android.library") {
         def androidExt = subproject.extensions.findByName("android")
         if (androidExt == null) return
 
+        // --- 1) namespace -------------------------------------------------
         def current = null
         try {
             current = androidExt.namespace
         } catch (Exception ignored) {
             current = null
         }
-        if (current != null && !current.toString().isEmpty()) return
-
-        def ns = null
-        def manifest = subproject.file("src/main/AndroidManifest.xml")
-        if (manifest.exists()) {
-            def matcher = manifest.getText("UTF-8") =~ /package\s*=\s*"([^"]+)"/
-            if (matcher.find()) {
-                ns = matcher.group(1)
+        if (current == null || current.toString().isEmpty()) {
+            def ns = null
+            def manifest = subproject.file("src/main/AndroidManifest.xml")
+            if (manifest.exists()) {
+                def matcher = manifest.getText("UTF-8") =~ /package\s*=\s*"([^"]+)"/
+                if (matcher.find()) {
+                    ns = matcher.group(1)
+                }
             }
-        }
-        if (ns == null) {
-            def group = subproject.group?.toString()
-            if (group != null && !group.isEmpty() && group != "unspecified") {
-                ns = group
+            if (ns == null) {
+                def group = subproject.group?.toString()
+                if (group != null && !group.isEmpty() && group != "unspecified") {
+                    ns = group
+                }
             }
-        }
-        if (ns == null) {
-            ns = "dev.flutter.plugin.${subproject.name.replaceAll('[^A-Za-z0-9_]', '_')}"
+            if (ns == null) {
+                ns = "dev.flutter.plugin.${subproject.name.replaceAll('[^A-Za-z0-9_]', '_')}"
+            }
+            androidExt.namespace = ns
+            subproject.logger.lifecycle("Lumina: set namespace '${ns}' on ${subproject.name}")
         }
 
-        androidExt.namespace = ns
-        subproject.logger.lifecycle("Lumina: set namespace '${ns}' on ${subproject.name}")
+        // --- 2) Java target ------------------------------------------------
+        try {
+            androidExt.compileOptions {
+                sourceCompatibility = JavaVersion.VERSION_17
+                targetCompatibility = JavaVersion.VERSION_17
+            }
+        } catch (Exception e) {
+            subproject.logger.lifecycle("Lumina: could not set compileOptions on ${subproject.name}: ${e.message}")
+        }
+    }
+
+    // --- 2) Kotlin target --------------------------------------------------
+    // The Kotlin Android plugin is applied by the plugin's own build.gradle, so
+    // the callback below fires after that file has run. Setting jvmTarget here
+    // (rather than in afterEvaluate) keeps it ahead of task configuration.
+    subproject.plugins.withId("org.jetbrains.kotlin.android") {
+        def androidExt = subproject.extensions.findByName("android")
+        if (androidExt == null) return
+        try {
+            androidExt.kotlinOptions {
+                jvmTarget = "17"
+            }
+        } catch (Exception e) {
+            subproject.logger.lifecycle("Lumina: could not set kotlinOptions on ${subproject.name}: ${e.message}")
+        }
+    }
+
+    // Belt and braces: force every Kotlin compile task in every module to 17,
+    // whatever the plugin's own build file asked for.
+    subproject.tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+        kotlinOptions {
+            jvmTarget = "17"
+        }
     }
 }
 

@@ -33,7 +33,7 @@ every push to `main`:
 
 - ~26.5 MB · package `com.lumina.lumina` · minSdk 21 · targetSdk 34
 - ABIs: arm64-v8a, armeabi-v7a, x86, x86_64
-- SHA-256: `6cb0e97a41379f7a0d65194222de4b1248667bcdf05469fc4b22f48cb77b57a6`
+- SHA-256: `d25035aa202a6d0bd5f170752f85fe1926f3e2ba8f746c387eb9a58e073b16b5`
 
 Install steps are in **[BUILD_GUIDE.md](BUILD_GUIDE.md)**.
 

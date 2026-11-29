@@ -22,7 +22,7 @@ https://github.com/khantme8-ops/lumina-music-player/releases/latest/download/app
 - **Package:** `com.lumina.lumina`
 - **minSdk:** 21 (Android 5.0+) · **targetSdk:** 34
 - **ABI:** arm64-v8a, armeabi-v7a, x86, x86_64 (အားလုံးပါသည်)
-- **SHA-256:** `6cb0e97a41379f7a0d65194222de4b1248667bcdf05469fc4b22f48cb77b57a6`
+- **SHA-256:** `d25035aa202a6d0bd5f170752f85fe1926f3e2ba8f746c387eb9a58e073b16b5`
 
 > ဤ APK ကို debug key ဖြင့် sign လုပ်ထားသည် — ထို့ကြောင့် ဖုန်းထဲ တိုက်ရိုက်
 > install လုပ်နိုင်သည်။ Google Play တင်ရန် သင့်ကိုယ်ပိုင် keystore လိုအပ်မည်။

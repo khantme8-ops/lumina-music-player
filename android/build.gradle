@@ -16,48 +16,49 @@ subprojects {
 // ---------------------------------------------------------------------------
 // AGP 8 compatibility shim for older plugins.
 //
-// Some plugins still published for AGP 4/7 (notably on_audio_query_android
-// 1.1.0) declare their package only through the legacy `package=` attribute
-// in AndroidManifest.xml and never set `android.namespace`. AGP 8 removed
-// support for that, so the build fails with:
-//   "Namespace not specified. Specify a namespace in the module's build file."
+// on_audio_query_android 1.1.0 is still published for AGP 4.1: it declares its
+// package only through the legacy `package=` attribute in AndroidManifest.xml
+// and never sets `android.namespace`. AGP 8 removed support for that and fails
+// with "Namespace not specified".
 //
-// For any library subproject that has not set a namespace, derive one from the
-// manifest's package attribute (or the plugin's group) and apply it. This is
-// the documented workaround and does not change the plugin's code.
+// The namespace must be set while the plugin is being applied — before AGP
+// builds its variants. Setting it in afterEvaluate is too late and fails with
+// "It is too late to set namespace". `plugins.withId` runs the callback right
+// after the Android library plugin is applied, which is the correct moment.
 // ---------------------------------------------------------------------------
 subprojects { subproject ->
     subproject.plugins.withId("com.android.library") {
-        subproject.afterEvaluate {
-            def androidExt = subproject.extensions.findByName("android")
-            if (androidExt == null) return
+        def androidExt = subproject.extensions.findByName("android")
+        if (androidExt == null) return
 
-            def hasNamespace = false
-            try {
-                hasNamespace = androidExt.namespace != null && !androidExt.namespace.isEmpty()
-            } catch (Exception ignored) {
-                hasNamespace = false
-            }
-            if (hasNamespace) return
-
-            def fallback = null
-            def manifest = subproject.file("src/main/AndroidManifest.xml")
-            if (manifest.exists()) {
-                def matcher = manifest.getText("UTF-8") =~ /package\s*=\s*"([^"]+)"/
-                if (matcher.find()) {
-                    fallback = matcher.group(1)
-                }
-            }
-            if (fallback == null) {
-                fallback = subproject.group?.toString()
-            }
-            if (fallback == null || fallback.isEmpty()) {
-                fallback = "dev.flutter.plugin.${subproject.name.replaceAll('[^A-Za-z0-9_]', '_')}"
-            }
-
-            androidExt.namespace = fallback
-            subproject.logger.lifecycle("Lumina: set namespace '${fallback}' on ${subproject.name}")
+        def current = null
+        try {
+            current = androidExt.namespace
+        } catch (Exception ignored) {
+            current = null
         }
+        if (current != null && !current.toString().isEmpty()) return
+
+        def ns = null
+        def manifest = subproject.file("src/main/AndroidManifest.xml")
+        if (manifest.exists()) {
+            def matcher = manifest.getText("UTF-8") =~ /package\s*=\s*"([^"]+)"/
+            if (matcher.find()) {
+                ns = matcher.group(1)
+            }
+        }
+        if (ns == null) {
+            def group = subproject.group?.toString()
+            if (group != null && !group.isEmpty() && group != "unspecified") {
+                ns = group
+            }
+        }
+        if (ns == null) {
+            ns = "dev.flutter.plugin.${subproject.name.replaceAll('[^A-Za-z0-9_]', '_')}"
+        }
+
+        androidExt.namespace = ns
+        subproject.logger.lifecycle("Lumina: set namespace '${ns}' on ${subproject.name}")
     }
 }
 

@@ -9,8 +9,12 @@ name: Build APK
 #   3. Wait ~6-10 minutes, open the finished run and download the
 #      "lumina-release-apk" artifact — that zip contains app-release.apk.
 #
-# Pushing a tag like v1.1.0 also builds the APK and attaches it to a
-# GitHub Release automatically.
+# Every successful build on main also refreshes the `apk-latest` release, so
+# the newest APK is always at:
+#   https://github.com/khantme8-ops/lumina-music-player/releases/latest
+#
+# Pushing a tag like v1.1.0 builds the APK and attaches it to that tag's
+# release as well.
 
 on:
   workflow_dispatch:
@@ -106,3 +110,20 @@ jobs:
         with:
           files: build/app/outputs/flutter-apk/app-release.apk
           generate_release_notes: true
+
+      # Every successful build on main also refreshes a rolling release, so the
+      # APK always has a stable, direct download link:
+      #   https://github.com/khantme8-ops/lumina-music-player/releases/latest
+      - name: Publish rolling APK release
+        if: success() && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: Lumina — latest APK
+          body: |
+            Automatically built from the latest commit on `main`.
+
+            Download **app-release.apk** below and install it on your Android
+            phone (allow "install unknown apps" for your file manager first).
+          files: build/app/outputs/flutter-apk/app-release.apk
+          make_latest: true

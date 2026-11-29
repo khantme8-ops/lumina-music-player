@@ -26,19 +26,23 @@ subprojects {
 //    (which is too late and fails with "It is too late to set namespace").
 //
 // 2) JVM target
-//    AGP defaults a library's Java target to 1.8 while the Kotlin plugin
-//    defaults to the toolchain JDK (17). AGP 8 rejects the mismatch with
-//    "'compileReleaseJavaWithJavac' task (current target is 1.8) and
-//    'compileReleaseKotlin' task (current target is 17) jvm target
-//    compatibility should be set to the same Java version."
-//    Both are pinned to 17 here so every module agrees.
+//    Plugins pick their own Java level (on_audio_query 1.8, shared_preferences
+//    11, ...) while the Kotlin plugin defaults to the toolchain JDK (17).
+//    AGP 8 fails on the mismatch:
+//      "'compileReleaseJavaWithJavac' task (current target is 11) and
+//       'compileReleaseKotlin' task (current target is 17) jvm target
+//       compatibility should be set to the same Java version."
+//    Rather than forcing one level everywhere (which fights each plugin's own
+//    `android {}` block), Kotlin is aligned to whatever Java target the module
+//    actually ended up with. This has to run in afterEvaluate, because the
+//    plugin's own build file sets compileOptions during evaluation.
 // ---------------------------------------------------------------------------
 subprojects { subproject ->
     subproject.plugins.withId("com.android.library") {
         def androidExt = subproject.extensions.findByName("android")
         if (androidExt == null) return
 
-        // --- 1) namespace -------------------------------------------------
+        // --- 1) namespace (must happen now, before variants are built) -----
         def current = null
         try {
             current = androidExt.namespace
@@ -67,38 +71,25 @@ subprojects { subproject ->
             subproject.logger.lifecycle("Lumina: set namespace '${ns}' on ${subproject.name}")
         }
 
-        // --- 2) Java target ------------------------------------------------
-        try {
-            androidExt.compileOptions {
-                sourceCompatibility = JavaVersion.VERSION_17
-                targetCompatibility = JavaVersion.VERSION_17
+        // --- 2) align Kotlin's jvmTarget with the module's Java target -----
+        subproject.afterEvaluate {
+            def javaTarget = null
+            try {
+                javaTarget = androidExt.compileOptions.targetCompatibility
+            } catch (Exception ignored) {
+                javaTarget = null
             }
-        } catch (Exception e) {
-            subproject.logger.lifecycle("Lumina: could not set compileOptions on ${subproject.name}: ${e.message}")
-        }
-    }
+            if (javaTarget == null) return
 
-    // --- 2) Kotlin target --------------------------------------------------
-    // The Kotlin Android plugin is applied by the plugin's own build.gradle, so
-    // the callback below fires after that file has run. Setting jvmTarget here
-    // (rather than in afterEvaluate) keeps it ahead of task configuration.
-    subproject.plugins.withId("org.jetbrains.kotlin.android") {
-        def androidExt = subproject.extensions.findByName("android")
-        if (androidExt == null) return
-        try {
-            androidExt.kotlinOptions {
-                jvmTarget = "17"
+            def target = javaTarget.toString()
+            try {
+                androidExt.kotlinOptions {
+                    jvmTarget = target
+                }
+                subproject.logger.lifecycle("Lumina: ${subproject.name} jvmTarget -> ${target}")
+            } catch (Exception e) {
+                subproject.logger.lifecycle("Lumina: could not set jvmTarget on ${subproject.name}: ${e.message}")
             }
-        } catch (Exception e) {
-            subproject.logger.lifecycle("Lumina: could not set kotlinOptions on ${subproject.name}: ${e.message}")
-        }
-    }
-
-    // Belt and braces: force every Kotlin compile task in every module to 17,
-    // whatever the plugin's own build file asked for.
-    subproject.tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-        kotlinOptions {
-            jvmTarget = "17"
         }
     }
 }

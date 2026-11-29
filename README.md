@@ -24,6 +24,19 @@ borders, specular sheen and smooth, physical animations.
 - **Albums, artists, search** — grid, detail view and instant filtering.
 - **Settings** — library stats, playback toggles, artwork cache management.
 
+## Download the APK
+
+A real, installable release APK is built by GitHub Actions and published on
+every push to `main`:
+
+**https://github.com/khantme8-ops/lumina-music-player/releases/latest/download/app-release.apk**
+
+- ~26.5 MB · package `com.lumina.lumina` · minSdk 21 · targetSdk 34
+- ABIs: arm64-v8a, armeabi-v7a, x86, x86_64
+- SHA-256: `6cb0e97a41379f7a0d65194222de4b1248667bcdf05469fc4b22f48cb77b57a6`
+
+Install steps are in **[BUILD_GUIDE.md](BUILD_GUIDE.md)**.
+
 ## Getting started
 
 ```bash
@@ -44,8 +57,9 @@ real, installable release APK in the cloud:
 3. Wait ~6–10 minutes, open the finished run and download the
    **`lumina-release-apk`** artifact — the zip contains `app-release.apk`.
 
-Pushing a tag such as `v1.1.0` also builds the APK and attaches it to a GitHub
-Release automatically.
+Every successful build on `main` also refreshes the `apk-latest` release, so
+`/releases/latest` always serves the newest APK. Pushing a tag such as `v1.1.0`
+attaches the APK to that tag's release as well.
 
 ### Option B — build locally
 

@@ -8,7 +8,9 @@ plugins {
 android {
     namespace = "com.lumina.lumina"
     compileSdk = 34
-    ndkVersion = flutter.ndkVersion
+    // No plugin in this project ships native code, so no NDK is required.
+    // Pinning flutter.ndkVersion here would force the runner to download a
+    // specific NDK for nothing.
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8

@@ -59,12 +59,10 @@ jobs:
         run: flutter test
 
       - name: Build release APK
-        id: apk
         shell: bash
         run: |
           set -o pipefail
           flutter build apk --release --stacktrace 2>&1 | tee /tmp/build.log
-          echo "exit=$?" >> "$GITHUB_OUTPUT"
 
       - name: Publish build log on failure
         if: failure()
@@ -73,9 +71,19 @@ jobs:
           {
             echo "## APK build failed"
             echo '```'
-            tail -n 200 /tmp/build.log 2>/dev/null || echo "no log captured"
+            tail -n 300 /tmp/build.log 2>/dev/null || echo "no log captured"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+          # Also push the log to a side branch so it can be read without
+          # signing in to the Actions UI.
+          tail -n 600 /tmp/build.log > build-failure.log 2>/dev/null || true
+          git config user.name "lumina-ci"
+          git config user.email "ci@lumina.app"
+          git checkout -B ci-logs
+          git add -f build-failure.log
+          git commit -m "ci: build log for ${GITHUB_SHA}" || true
+          git push -f origin ci-logs || true
 
       - name: Show APK info
         if: success()

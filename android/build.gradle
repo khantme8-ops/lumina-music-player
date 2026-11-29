@@ -13,6 +13,54 @@ subprojects {
     project.evaluationDependsOn(":app")
 }
 
+// ---------------------------------------------------------------------------
+// AGP 8 compatibility shim for older plugins.
+//
+// Some plugins still published for AGP 4/7 (notably on_audio_query_android
+// 1.1.0) declare their package only through the legacy `package=` attribute
+// in AndroidManifest.xml and never set `android.namespace`. AGP 8 removed
+// support for that, so the build fails with:
+//   "Namespace not specified. Specify a namespace in the module's build file."
+//
+// For any library subproject that has not set a namespace, derive one from the
+// manifest's package attribute (or the plugin's group) and apply it. This is
+// the documented workaround and does not change the plugin's code.
+// ---------------------------------------------------------------------------
+subprojects { subproject ->
+    subproject.plugins.withId("com.android.library") {
+        subproject.afterEvaluate {
+            def androidExt = subproject.extensions.findByName("android")
+            if (androidExt == null) return
+
+            def hasNamespace = false
+            try {
+                hasNamespace = androidExt.namespace != null && !androidExt.namespace.isEmpty()
+            } catch (Exception ignored) {
+                hasNamespace = false
+            }
+            if (hasNamespace) return
+
+            def fallback = null
+            def manifest = subproject.file("src/main/AndroidManifest.xml")
+            if (manifest.exists()) {
+                def matcher = manifest.getText("UTF-8") =~ /package\s*=\s*"([^"]+)"/
+                if (matcher.find()) {
+                    fallback = matcher.group(1)
+                }
+            }
+            if (fallback == null) {
+                fallback = subproject.group?.toString()
+            }
+            if (fallback == null || fallback.isEmpty()) {
+                fallback = "dev.flutter.plugin.${subproject.name.replaceAll('[^A-Za-z0-9_]', '_')}"
+            }
+
+            androidExt.namespace = fallback
+            subproject.logger.lifecycle("Lumina: set namespace '${fallback}' on ${subproject.name}")
+        }
+    }
+}
+
 tasks.register("clean", Delete) {
     delete rootProject.buildDir
 }

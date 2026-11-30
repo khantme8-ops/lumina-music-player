@@ -34,6 +34,31 @@ class Song {
   /// Stable key used for favourites / playlists / persistence.
   String get key => '$id:$path';
 
+  /// Returns a copy with selected fields replaced.
+  ///
+  /// Used when the user renames a track: the library keeps one immutable
+  /// [Song] per file and swaps in a new instance rather than mutating state.
+  Song copyWith({
+    String? title,
+    String? artist,
+    String? album,
+    Duration? duration,
+  }) {
+    return Song(
+      id: id,
+      title: title ?? this.title,
+      artist: artist ?? this.artist,
+      album: album ?? this.album,
+      path: path,
+      duration: duration ?? this.duration,
+      albumId: albumId,
+      trackNumber: trackNumber,
+      year: year,
+      size: size,
+      dateAdded: dateAdded,
+    );
+  }
+
   String get displayArtist =>
       artist.trim().isEmpty || artist == '<unknown>' ? 'Unknown artist' : artist;
 
@@ -112,4 +137,7 @@ class ArtworkCache {
   static bool contains(String key) => _cache.containsKey(key);
   static void put(String key, Uint8List? bytes) => _cache[key] = bytes;
   static void clear() => _cache.clear();
+
+  /// Drops one entry, e.g. after the underlying file was deleted.
+  static void remove(String key) => _cache.remove(key);
 }

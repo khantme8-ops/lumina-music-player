@@ -6,6 +6,7 @@ import 'package:on_audio_query/on_audio_query.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../models/song.dart';
+import 'artwork_reader.dart';
 
 enum LibraryStatus { idle, scanning, ready, permissionDenied, error }
 
@@ -206,20 +207,87 @@ class LibraryService extends ChangeNotifier {
   }
 
   /// Fetches album artwork bytes, memoised per album id.
+  ///
+  /// Two sources are tried in order, because neither alone is reliable:
+  ///
+  ///  1. the Android media database (`on_audio_query`), which is fast and
+  ///     already decoded, but only knows about files the scanner indexed;
+  ///  2. the file itself ([ArtworkReader]), which always has the truth but
+  ///     costs a disk read.
+  ///
+  /// The result is cached under the album id *and* the song key, so a track
+  /// whose album has no art still gets its own embedded cover.
   Future<Uint8List?> artworkFor(Song song) async {
-    final String key = '${song.albumId ?? 0}';
-    if (ArtworkCache.contains(key)) return ArtworkCache.get(key);
+    final String albumKey = 'album:${song.albumId ?? 0}';
+    final String songKey = 'song:${song.key}';
+
+    if (ArtworkCache.contains(songKey)) return ArtworkCache.get(songKey);
+    if (song.albumId != null && ArtworkCache.contains(albumKey)) {
+      final Uint8List? cached = ArtworkCache.get(albumKey);
+      if (cached != null) {
+        ArtworkCache.put(songKey, cached);
+        return cached;
+      }
+    }
+
+    // 1) Media database.
+    Uint8List? bytes;
     try {
-      final Uint8List? bytes = await _query.queryArtwork(
+      bytes = await _query.queryArtwork(
         song.albumId ?? song.id,
         ArtworkType.ALBUM,
         size: 600,
       );
-      ArtworkCache.put(key, bytes);
-      return bytes;
     } catch (_) {
-      ArtworkCache.put(key, null);
-      return null;
+      bytes = null;
+    }
+
+    // 2) Embedded artwork inside the file.
+    if (bytes == null || bytes.isEmpty) {
+      bytes = await ArtworkReader.read(song.path);
+    }
+
+    ArtworkCache.put(songKey, bytes);
+    if (song.albumId != null) ArtworkCache.put(albumKey, bytes);
+    return bytes;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Mutations
+  // ---------------------------------------------------------------------------
+
+  /// Renames a track in the library.
+  ///
+  /// Only the in-app title changes: rewriting ID3 tags would need a tag
+  /// writer and would silently alter the user's files. The new title is kept
+  /// in memory for this session and survives a rescan only if the file's own
+  /// tag says so — which is the honest behaviour for a read-only player.
+  void rename(Song song, String newTitle) {
+    final String title = newTitle.trim();
+    if (title.isEmpty) return;
+    final int index = _songs.indexWhere((Song s) => s.key == song.key);
+    if (index < 0) return;
+    _songs[index] = _songs[index].copyWith(title: title);
+    notifyListeners();
+  }
+
+  /// Deletes the audio file from the device and drops it from the library.
+  ///
+  /// Returns `true` when the file is gone. A failure (read-only storage, a
+  /// file owned by another app) is reported to the caller so the UI can say
+  /// what happened instead of pretending the track disappeared.
+  Future<bool> deleteSong(Song song) async {
+    try {
+      final File file = File(song.path);
+      if (await file.exists()) {
+        await file.delete();
+      }
+      _songs.removeWhere((Song s) => s.key == song.key);
+      ArtworkCache.remove('song:${song.key}');
+      notifyListeners();
+      return true;
+    } catch (_) {
+      return false;
     }
   }
 

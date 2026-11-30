@@ -1,11 +1,14 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../models/song.dart';
+import 'artwork_reader.dart';
 
 enum RepeatMode { off, all, one }
 
@@ -69,6 +72,9 @@ class PlayerService extends ChangeNotifier {
     return (_position.inMilliseconds / _duration.inMilliseconds).clamp(0.0, 1.0);
   }
 
+  /// True once a real duration is known, i.e. the seek bar can be used.
+  bool get hasDuration => _duration.inMilliseconds > 0;
+
   bool _shuffle = false;
   bool get shuffle => _shuffle;
 
@@ -111,6 +117,8 @@ class PlayerService extends ChangeNotifier {
     notifyListeners();
 
     try {
+      final Uri? artUri = await _artUriFor(song);
+
       await _player.setAudioSource(
         AudioSource.uri(
           Uri.file(song.path),
@@ -119,10 +127,20 @@ class PlayerService extends ChangeNotifier {
             title: song.title,
             artist: song.displayArtist,
             album: song.displayAlbum,
-            artUri: null,
+            artUri: artUri,
           ),
         ),
       );
+
+      // The media store sometimes reports 0 for a track's duration. The
+      // decoder always knows the truth, so prefer it whenever it is available
+      // — without this the seek bar has nothing to scale against and stays
+      // invisible.
+      final Duration? decoded = _player.duration;
+      if (decoded != null && decoded.inMilliseconds > 0) {
+        _duration = decoded;
+      }
+
       if (autoPlay) await _player.play();
     } catch (e) {
       _error = 'Could not play "${song.title}"';
@@ -130,6 +148,26 @@ class PlayerService extends ChangeNotifier {
     } finally {
       _loading = false;
       notifyListeners();
+    }
+  }
+
+  /// Writes the track's embedded cover to a cache file so the media session
+  /// (lock screen / notification) can show it. Returns `null` when the track
+  /// has no artwork, in which case the system draws its own placeholder.
+  Future<Uri?> _artUriFor(Song song) async {
+    try {
+      final Uint8List? bytes = await ArtworkReader.read(song.path);
+      if (bytes == null || bytes.isEmpty) return null;
+
+      final Directory dir = await getTemporaryDirectory();
+      final String name = 'lumina_art_${song.id}_${bytes.length}.img';
+      final File file = File('${dir.path}/$name');
+      if (!await file.exists()) {
+        await file.writeAsBytes(bytes, flush: true);
+      }
+      return Uri.file(file.path);
+    } catch (_) {
+      return null;
     }
   }
 
@@ -194,6 +232,43 @@ class PlayerService extends ChangeNotifier {
   Future<void> seekToFraction(double fraction) async {
     if (_duration.inMilliseconds <= 0) return;
     await seek(Duration(milliseconds: (_duration.inMilliseconds * fraction).round()));
+  }
+
+  /// Replaces the queue entry for [song] after a rename, so the player and the
+  /// mini player show the new title immediately.
+  void replaceSong(Song updated) {
+    final int index = _queue.indexWhere((Song s) => s.key == updated.key);
+    if (index < 0) return;
+    _queue[index] = updated;
+    notifyListeners();
+  }
+
+  /// Drops a deleted track from the queue. If it was playing, playback stops
+  /// and the next track (if any) is loaded instead of leaving a dead entry.
+  Future<void> removeSong(Song song) async {
+    final int index = _queue.indexWhere((Song s) => s.key == song.key);
+    if (index < 0) return;
+
+    final bool wasCurrent = index == _currentIndex;
+    _queue.removeAt(index);
+
+    if (_queue.isEmpty) {
+      _currentIndex = -1;
+      await _player.stop();
+      _playing = false;
+      _position = Duration.zero;
+      _duration = Duration.zero;
+      notifyListeners();
+      return;
+    }
+
+    if (wasCurrent) {
+      _currentIndex = index.clamp(0, _queue.length - 1);
+      await _loadCurrent(autoPlay: _playing);
+    } else if (index < _currentIndex) {
+      _currentIndex -= 1;
+    }
+    notifyListeners();
   }
 
   void toggleShuffle() {

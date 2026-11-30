@@ -120,9 +120,11 @@ class MiniPlayer extends StatelessWidget {
                         padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
                         child: LiquidSeekBar(
                           progress: player.progress,
-                          height: 16,
+                          height: 18,
                           showThumb: false,
-                          onSeek: (double v) => player.seekToFraction(v),
+                          enabled: player.hasDuration,
+                          onScrub: (_) {},
+                          onScrubEnd: (double v) => player.seekToFraction(v),
                         ),
                       ),
                     ],

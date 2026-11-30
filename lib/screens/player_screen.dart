@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -12,6 +10,7 @@ import '../widgets/aurora_background.dart';
 import '../widgets/glass_buttons.dart';
 import '../widgets/glass_surface.dart';
 import '../widgets/liquid_seek_bar.dart';
+import '../widgets/song_actions.dart';
 import 'screen_scaffold.dart';
 
 class PlayerScreen extends StatefulWidget {
@@ -78,7 +77,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
                             scrubValue: _scrubValue,
                             onScrubStart: () => setState(() => _scrubbing = true),
                             onScrub: (double v) => setState(() => _scrubValue = v),
-                            onScrubEnd: () => setState(() => _scrubbing = false),
+                            onScrubEnd: (double v) {
+                              // Seek exactly once, on release — never during
+                              // the drag, or the position stream fights the
+                              // finger and the thumb jumps back.
+                              player.seekToFraction(v);
+                              setState(() => _scrubbing = false);
+                            },
                           ),
                           const SizedBox(height: 14),
                           _TransportRow(player: player),
@@ -362,28 +367,28 @@ class _SeekBlock extends StatelessWidget {
   final double scrubValue;
   final VoidCallback onScrubStart;
   final ValueChanged<double> onScrub;
-  final VoidCallback onScrubEnd;
+  final ValueChanged<double> onScrubEnd;
 
   @override
   Widget build(BuildContext context) {
     final double value = scrubbing ? scrubValue : player.progress;
+    final Duration total = player.duration;
     final Duration shown = scrubbing
-        ? Duration(
-            milliseconds: (player.duration.inMilliseconds * scrubValue).round(),
-          )
+        ? Duration(milliseconds: (total.inMilliseconds * scrubValue).round())
         : player.position;
 
     return Column(
       children: <Widget>[
+        // The bar is always laid out, even before a duration is known: it
+        // renders as an empty track rather than disappearing, so the player
+        // never looks broken while a track is still loading.
         LiquidSeekBar(
           progress: value,
-          height: 30,
-          onSeekStart: onScrubStart,
-          onSeek: (double v) {
-            onScrub(v);
-            player.seekToFraction(v);
-          },
-          onSeekEnd: onScrubEnd,
+          height: 34,
+          enabled: player.hasDuration,
+          onScrubStart: onScrubStart,
+          onScrub: onScrub,
+          onScrubEnd: onScrubEnd,
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -400,7 +405,7 @@ class _SeekBlock extends StatelessWidget {
                 ),
               ),
               Text(
-                formatDuration(player.duration),
+                player.hasDuration ? formatDuration(total) : '--:--',
                 style: const TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w500,
@@ -544,7 +549,7 @@ class _SecondaryRow extends StatelessWidget {
           _Action(
             icon: Icons.share_outlined,
             label: 'Share',
-            onTap: () => _toast(context, 'Sharing is coming soon'),
+            onTap: () => SongActions.show(context, song),
           ),
         ],
       ),

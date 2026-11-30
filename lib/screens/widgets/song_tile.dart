@@ -19,6 +19,7 @@ class SongTile extends StatelessWidget {
     required this.isCurrent,
     required this.isPlaying,
     required this.onTap,
+    this.onLongPress,
     this.artworkLoader,
     this.trailing,
   });
@@ -28,6 +29,7 @@ class SongTile extends StatelessWidget {
   final bool isCurrent;
   final bool isPlaying;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
   final Future<Uint8List?> Function(Song song)? artworkLoader;
   final Widget? trailing;
 
@@ -38,6 +40,7 @@ class SongTile extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
+        onLongPress: onLongPress,
         child: AnimatedContainer(
           duration: GlassTheme.normal,
           curve: GlassTheme.easeOut,
@@ -97,7 +100,7 @@ class SongTile extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${song.displayArtist} · ${song.displayAlbum}',
+                      '${song.displayArtist} \u00b7 ${song.displayAlbum}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(

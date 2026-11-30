@@ -7,6 +7,7 @@ import '../services/player_service.dart';
 import '../theme/glass_theme.dart';
 import '../widgets/glass_surface.dart';
 import 'screen_scaffold.dart';
+import 'widgets/developer_connect.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -18,7 +19,7 @@ class SettingsScreen extends StatelessWidget {
 
     return ScreenScaffold(
       title: 'Settings',
-      subtitle: 'Lumina 1.0.0',
+      subtitle: 'Lumina 1.1.0',
       child: ListView(
         physics: const BouncingScrollPhysics(),
         padding: EdgeInsets.fromLTRB(18, 8, 18, bottomDockPadding(context)),
@@ -92,7 +93,7 @@ class SettingsScreen extends StatelessWidget {
                 _Row(
                   icon: Icons.refresh_rounded,
                   title: 'Rescan device',
-                  value: lib.status == LibraryStatus.scanning ? 'Scanning…' : '',
+                  value: lib.status == LibraryStatus.scanning ? 'Scanning\u2026' : '',
                   onTap: lib.scan,
                 ),
                 _Divider(),
@@ -116,6 +117,9 @@ class SettingsScreen extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(height: 18),
+          _SectionLabel('DEVELOPER CONNECT'),
+          const DeveloperConnect(),
           const SizedBox(height: 18),
           _SectionLabel('ABOUT'),
           GlassSurface(
@@ -168,7 +172,7 @@ class SettingsScreen extends StatelessWidget {
                 const SizedBox(height: 14),
                 const Text(
                   'Lumina plays audio files stored on your device. Nothing is '
-                  'uploaded, streamed or tracked — your library never leaves '
+                  'uploaded, streamed or tracked \u2014 your library never leaves '
                   'the phone.',
                   style: TextStyle(
                     fontSize: 12,

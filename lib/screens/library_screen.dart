@@ -7,6 +7,7 @@ import '../services/player_service.dart';
 import '../theme/glass_theme.dart';
 import '../widgets/album_art.dart';
 import '../widgets/glass_surface.dart';
+import '../widgets/song_actions.dart';
 import 'player_screen.dart';
 import 'screen_scaffold.dart';
 import 'widgets/empty_state.dart';
@@ -23,7 +24,7 @@ class LibraryScreen extends StatelessWidget {
     return ScreenScaffold(
       title: 'Lumina',
       subtitle: lib.status == LibraryStatus.ready
-          ? '${lib.songs.length} songs · ${formatTotal(lib.totalDuration)}'
+          ? '${lib.songs.length} songs \u00b7 ${formatTotal(lib.totalDuration)}'
           : 'Your offline collection',
       actions: <Widget>[
         _RoundAction(
@@ -148,6 +149,7 @@ class _SongList extends StatelessWidget {
               isCurrent: player.current?.key == song.key,
               isPlaying: player.current?.key == song.key && player.isPlaying,
               artworkLoader: lib.artworkFor,
+              onLongPress: () => SongActions.show(context, song),
               onTap: () {
                 player.playQueue(songs, startIndex: i);
                 Navigator.of(context).push(
@@ -418,7 +420,7 @@ class _ScanningView extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           const Text(
-            'Scanning your device…',
+            'Scanning your device\u2026',
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,

@@ -8,6 +8,7 @@ import '../theme/glass_theme.dart';
 import '../widgets/album_art.dart';
 import '../widgets/aurora_background.dart';
 import '../widgets/glass_buttons.dart';
+import '../widgets/song_actions.dart';
 import 'player_screen.dart';
 import 'screen_scaffold.dart';
 import 'widgets/song_tile.dart';
@@ -83,7 +84,7 @@ class AlbumDetailScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        '${album.songs.length} songs · ${formatTotal(album.duration)}',
+                        '${album.songs.length} songs \u00b7 ${formatTotal(album.duration)}',
                         style: const TextStyle(
                           fontSize: 11.5,
                           color: GlassTheme.textTertiary,
@@ -134,6 +135,7 @@ class AlbumDetailScreen extends StatelessWidget {
                     isCurrent: player.current?.key == s.key,
                     isPlaying: player.current?.key == s.key && player.isPlaying,
                     artworkLoader: lib.artworkFor,
+                    onLongPress: () => SongActions.show(context, s),
                     onTap: () {
                       player.playQueue(album.songs, startIndex: i);
                       Navigator.of(context).push(

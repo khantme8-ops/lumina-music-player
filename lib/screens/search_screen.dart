@@ -6,6 +6,7 @@ import '../services/library_service.dart';
 import '../services/player_service.dart';
 import '../theme/glass_theme.dart';
 import '../widgets/glass_surface.dart';
+import '../widgets/song_actions.dart';
 import 'player_screen.dart';
 import 'screen_scaffold.dart';
 import 'widgets/empty_state.dart';
@@ -78,7 +79,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         border: InputBorder.none,
                         isDense: true,
                         contentPadding: EdgeInsets.symmetric(vertical: 14),
-                        hintText: 'Songs, artists, albums…',
+                        hintText: 'Songs, artists, albums\u2026',
                         hintStyle: TextStyle(
                           fontSize: 14,
                           color: GlassTheme.textTertiary,
@@ -129,6 +130,7 @@ class _SearchScreenState extends State<SearchScreen> {
                             isPlaying:
                                 player.current?.key == s.key && player.isPlaying,
                             artworkLoader: lib.artworkFor,
+                            onLongPress: () => SongActions.show(context, s),
                             onTap: () {
                               player.playQueue(results, startIndex: i);
                               Navigator.of(context).push(
